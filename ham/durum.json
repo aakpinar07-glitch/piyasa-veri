@@ -1,0 +1,24 @@
+{
+ "zaman_utc": "2026-12-11T14:38:52+00:00",
+ "gecen_saniye": 6,
+ "islenen": 76,
+ "alinan": 76,
+ "toplam": 76,
+ "sayaclar": {
+  "liste_nasdaq_satir": 13332,
+  "liste_nasdaq_hisse": 5464,
+  "hata:liste_sec": 1,
+  "qs_ok": 76,
+  "zs_ok": 76
+ },
+ "bekleme_saniye": 0.05,
+ "ornek_hatalar": [
+  "liste_sec: JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+ ],
+ "listedeki_hisse": 76,
+ "veri_alinan_hisse": 76,
+ "sutun_sayisi": 722,
+ "sure_saniye": 6,
+ "limit": 60,
+ "tamamlandi": true
+}

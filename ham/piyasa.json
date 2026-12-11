@@ -1,0 +1,65 @@
+{
+ "alindi_utc": "2026-12-11T14:38:52+00:00",
+ "veri": {
+  "EURUSD=X": {
+   "regularMarketPrice": 1.0807,
+   "chartPreviousClose": 1.0822,
+   "previousClose": null,
+   "regularMarketTime": 1796999889,
+   "currency": "USD",
+   "exchangeTimezoneName": "Europe/London",
+   "fiftyTwoWeekHigh": 1.2024,
+   "fiftyTwoWeekLow": 1.0763
+  },
+  "^GSPC": {
+   "regularMarketPrice": 7045.76,
+   "chartPreviousClose": 7297.07,
+   "previousClose": null,
+   "regularMarketTime": 1796999931,
+   "currency": "USD",
+   "exchangeTimezoneName": "America/New_York",
+   "fiftyTwoWeekHigh": 7844.52,
+   "fiftyTwoWeekLow": 6316.91
+  },
+  "^IXIC": {
+   "regularMarketPrice": 23323.74,
+   "chartPreviousClose": 24186.78,
+   "previousClose": null,
+   "regularMarketTime": 1796999927,
+   "currency": "USD",
+   "exchangeTimezoneName": "America/New_York",
+   "fiftyTwoWeekHigh": 27722.75,
+   "fiftyTwoWeekLow": 20690.25
+  },
+  "^DJI": {
+   "regularMarketPrice": 49187.14,
+   "chartPreviousClose": 50760.79,
+   "previousClose": null,
+   "regularMarketTime": 1796999931,
+   "currency": "USD",
+   "exchangeTimezoneName": "America/New_York",
+   "fiftyTwoWeekHigh": 54744.33,
+   "fiftyTwoWeekLow": 45057.28
+  },
+  "^VIX": {
+   "regularMarketPrice": 26.05,
+   "chartPreviousClose": 23.26,
+   "previousClose": null,
+   "regularMarketTime": 1796999026,
+   "currency": "USD",
+   "exchangeTimezoneName": "America/Chicago",
+   "fiftyTwoWeekHigh": 40.03,
+   "fiftyTwoWeekLow": 13.38
+  },
+  "^SOX": {
+   "regularMarketPrice": 8847.11,
+   "chartPreviousClose": 9362.48,
+   "previousClose": null,
+   "regularMarketTime": 1796999931,
+   "currency": "USD",
+   "exchangeTimezoneName": "America/New_York",
+   "fiftyTwoWeekHigh": 14655.29,
+   "fiftyTwoWeekLow": 6680.68
+  }
+ }
+}
