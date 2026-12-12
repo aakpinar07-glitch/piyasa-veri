@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisse tarayıcı (Yahoo ham veri)</title>
+<style>
+:root{--color-fg:#1f1f1e;--color-fg-muted:#6b6a66;--color-bg:#faf9f5;--color-panel:#fff;--color-border-line:#e3e1d9;--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ecebe6;--color-fg-muted:#a19f98;--color-bg:#1f1e1d;--color-panel:#2a2927;--color-border-line:#3d3b37}}
+html,body{margin:0;background:var(--color-bg)}
+body{padding:20px 16px 48px;color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+a{color:inherit}
+.hs{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1280px;margin:0 auto}
+.hs h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:28px;margin:0 0 8px}
+.hs h2{font-size:18px;font-weight:500;margin:0 0 8px}
+.hs-lead{color:var(--color-fg-muted);margin:0 0 16px;line-height:1.5}
+.hs-lead b{color:var(--color-fg);font-variant-numeric:tabular-nums}
+.hs-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:16px;margin-bottom:16px}
+.hs-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.hs-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg);cursor:pointer}
+.hs-btn:hover{border-color:var(--color-fg-muted)}
+.hs-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.hs-filters label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--color-fg-muted)}
+.hs-in{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg);width:100%;box-sizing:border-box}
+.hs-chk{flex-direction:row!important;align-items:center;gap:8px!important;margin-top:18px}
+.hs-chk input{width:auto}
+.hs-wrap{overflow-x:auto}
+.hs table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.hs th{text-align:right;font-weight:500;color:var(--color-fg-muted);padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;cursor:pointer;user-select:none}
+.hs th.l,.hs td.l{text-align:left}
+.hs th.on{color:var(--color-fg)}
+.hs td{padding:7px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.hs td.name{max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.hs .up{color:#2e7d32}.hs .down{color:#c62828}.hs .mut{color:var(--color-fg-muted)}
+.hs .tag{font-size:11px;padding:1px 6px;border-radius:99px;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
+.hs-note{font-size:13px;color:var(--color-fg-muted);margin:8px 0 0;line-height:1.5}
+.hs-msg{color:var(--color-fg-muted);padding:8px 0}
+.hs-sym{max-width:240px}
+.hs-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;border-bottom:1px solid var(--color-border-line);padding-bottom:8px}
+.hs-tab{font:inherit;font-size:14px;padding:6px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.hs-tab:hover{color:var(--color-fg)}
+.hs-tab.on{color:var(--color-fg);border-color:var(--color-border-line);background:var(--color-panel);font-weight:500}
+.hs-tile[data-tip]{position:relative;cursor:help}
+.hs-tile[data-tip]:hover::after,.hs-tile[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:6px;z-index:20;width:min(300px,80vw);padding:10px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:12.5px;line-height:1.45;white-space:pre-line;text-align:left}
+.hs-tile[data-tip]:hover,.hs-tile[data-tip]:focus{z-index:21;outline:none;border-color:var(--color-fg-muted)}
+.hs-mali td[title]:first-child{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.hs-btn.on{background:var(--color-fg);color:var(--color-bg)}
+.hs-h3{font-size:14px;font-weight:500;margin:18px 0 8px}
+.hs-head{margin:8px 0 12px;line-height:1.4}
+.hs-head .sym{font-size:22px;font-weight:500;margin-right:8px}
+.hs-head .px{font-size:22px;font-variant-numeric:tabular-nums;margin-left:12px}
+.hs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.hs-tile{border:1px solid var(--color-border-line);border-radius:8px;padding:8px 10px}
+.hs-tile .k{font-size:12px;color:var(--color-fg-muted)}
+.hs-tile .v{font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px}
+.hs tr.sec td{text-align:left;font-weight:500;color:var(--color-fg-muted);background:transparent;padding-top:14px}
+.hs tr.sub td{color:var(--color-fg-muted);font-size:12px}
+.hs #hs-tablo tbody tr,.hs #hs-portfoy tbody tr{cursor:pointer}
+.hs #hs-tablo tbody tr:hover,.hs #hs-portfoy tbody tr:hover{background:rgba(127,127,127,.1)}
+.hs-mali th{cursor:default}
+.hs-mali td:first-child,.hs-mali th:first-child{text-align:left;position:sticky;left:0;background:var(--color-panel)}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+<main class="hs" id="hs-root">
+  <h1 id="baslik">Hisse tarayıcı</h1>
+  <p class="hs-lead" id="ozet">Yahoo Finance'ın verdiği ham değerler, <b data-draw="g_toplam">—</b> ABD hissesi için. Fiyatların çoğu <b data-draw="g_tarih">—</b> kapanışı (<b data-draw="g_guncel">—</b> hissede). Seçili filtreyi <b data-draw="n_gecen">—</b> hisse geçiyor.</p>
+  <nav class="hs-tabs" aria-label="Bölümler">
+    <button class="hs-tab on" data-tab="tarayici">Tarayıcı</button>
+    <button class="hs-tab" data-tab="detay">Hisse detayı</button>
+    <button class="hs-tab" data-tab="portfoy">Portföyüm</button>
+    <button class="hs-tab" data-tab="takvim">Takvim</button>
+    <button class="hs-tab" data-tab="haberler">Haberler</button>
+  </nav>
+  <p class="hs-msg" data-draw="durum" hidden></p>
+
+  <section class="hs-card" id="takvim" data-pane="takvim" hidden>
+    <h2>Önümüzdeki günler: veri ve karar takvimi</h2>
+    <div class="hs-wrap" data-draw="takvim_tablo"></div>
+    <p class="hs-note">Saatler New York (ET) ve Berlin saatiyle. Tarihler Fed, BLS ve BEA'nın kendi sayfalarından elle derlendi, satırdaki kaynak linkine tıklayıp doğrulayabilirsin. Bu bölüm kendiliğinden güncellenmez.</p>
+  </section>
+
+  <section class="hs-card" id="haberler" data-pane="haberler" hidden>
+    <h2>Haberler</h2>
+    <div class="hs-presets" data-draw="haber_filtre"></div>
+    <div class="hs-wrap" data-draw="haber_tablo"></div>
+    <p class="hs-note">Başlıklar Google News (hisse başına) ve Fed basın duyuru akışından otomatik toplanır, hafta içi günde birkaç kez. Başlıklar kaynağından olduğu gibi gelir, hiçbir yorum eklenmez. Haberin doğruluğu ilgili yayıncıya aittir, önemli olanı linkten kontrol et.</p>
+  </section>
+
+  <section class="hs-card" id="detay" data-pane="detay" hidden>
+    <h2>Hisse detayı</h2>
+    <div class="hs-presets">
+      <input class="hs-in hs-sym" id="d_sym" type="text" placeholder="Sembol yaz (NVDA) ve Enter" aria-label="Sembol">
+      <button class="hs-btn on" data-per="A">Yıllık</button>
+      <button class="hs-btn" data-per="Q">Çeyreklik</button>
+    </div>
+    <div class="hs-head" data-draw="d_baslik"></div>
+    <div class="hs-tiles" data-draw="d_oran"></div>
+    <h3 class="hs-h3">Gelir ve net kâr</h3>
+    <div data-draw="d_grafik"></div>
+    <h3 class="hs-h3">Mali tablolar</h3>
+    <div class="hs-wrap" data-draw="d_mali"></div>
+    <p class="hs-note">Bir hisseye tıklayınca (tarayıcı ve portföy tablolarından) burada açılır. Mali tablolar piyasa değeri 1 milyar $ üstü hisseler için var. Tutarlar dolar cinsinden, Mr = milyar, Mn = milyon. Yahoo gelir kalemini vermiyor, Gelir = brüt kâr + satışların maliyeti olarak hesaplandı. Yıllık sütunlarda değişim bir önceki yıla, çeyreklikte bir önceki çeyreğe göredir.</p>
+  </section>
+
+  <section class="hs-card" id="filtre" data-pane="tarayici">
+    <h2>Filtre</h2>
+    <div class="hs-presets">
+      <button class="hs-btn" data-preset="emre">Benim filtrem</button>
+      <button class="hs-btn" data-preset="gevsek">Daha gevşek</button>
+      <button class="hs-btn" data-preset="siki">Daha sıkı</button>
+      <button class="hs-btn" data-preset="hepsi">Filtreyi kaldır</button>
+    </div>
+    <div class="hs-filters">
+      <label>İleri F/K en çok<input class="hs-in" id="f_pe" type="number" step="1" value="25"></label>
+      <label>Net kâr marjı en az (%)<input class="hs-in" id="f_margin" type="number" step="1" value="5"></label>
+      <label>Gelecek yıl satış büyümesi en az (%)<input class="hs-in" id="f_growth" type="number" step="1" value="12"></label>
+      <label>52 hafta zirvesinden düşüş en az (%)<input class="hs-in" id="f_drop" type="number" step="1" value="20"></label>
+      <label>Analist hedefine potansiyel en az (%)<input class="hs-in" id="f_up" type="number" step="1" value="20"></label>
+      <label>Piyasa değeri en az (milyar $)<input class="hs-in" id="f_cap" type="number" step="0.5" value="2"></label>
+      <label>Analist sayısı en az<input class="hs-in" id="f_an" type="number" step="1" value="3"></label>
+      <label>Sektör<select class="hs-in" id="f_sector" data-draw="sektor_sec" aria-label="Sektör"></select></label>
+      <label>Ara (sembol / ad)<input class="hs-in" id="f_q" type="text" placeholder="NVDA"></label>
+      <label class="hs-chk"><input type="checkbox" id="f_hide" checked> İstemediklerimi gizle</label>
+    </div>
+    <p class="hs-note">Boş bıraktığın kutu o koşulu kaldırır. Eksik verisi olan hisse, o koşul açıksa listeye girmez. İstemediklerim: Freeport, Uber, Nu, Insulet, Lilly, Moderna.</p>
+  </section>
+
+  <section class="hs-card" id="sonuc" data-pane="tarayici">
+    <h2>Filtreden geçenler</h2>
+    <div class="hs-wrap">
+      <table id="hs-tablo" data-row-key="symbol">
+        <thead><tr>
+          <th class="l" data-k="symbol">Sembol</th>
+          <th class="l" data-k="name">Şirket</th>
+          <th class="l" data-k="sector">Sektör</th>
+          <th data-k="price">Fiyat $</th>
+          <th data-k="day_change">Gün</th>
+          <th data-k="pe_forward" title="İleri F/K: fiyatın, önümüzdeki 12 ay için analistlerin beklediği hisse başı kâra oranı. Düşük = kâr beklentisine göre ucuz, ama tahminler düşerse oran yükselir.">İleri F/K</th>
+          <th data-k="profit_margin" title="Net marj: net kârın satışa oranı. %5 altı ince, %20 üstü çok güçlü; sektöre göre değişir.">Net marj</th>
+          <th data-k="rev_growth_next_year" title="Gelecek yıl satış büyümesi: analistlerin ortalama tahmini, gerçekleşen değil. Revizyonlar fiyatı hızla etkiler.">Satış büy. (gelecek yıl)</th>
+          <th data-k="from_high" title="Zirveden: fiyatın 52 haftalık en yüksek fiyata göre farkı. −%40 zirveden %40 düşmüş demek. Tek başına fırsat değil, düşüşün nedenine bak.">Zirveden</th>
+          <th data-k="upside" title="Hedefe: Yahoo'daki analistlerin ortalama 12 aylık hedef fiyatının bugünkü fiyata göre farkı. Hedefler gecikmeli güncellenir, alım sinyali değildir.">Hedefe</th>
+          <th data-k="market_cap" title="Değer: piyasa değeri, yani tüm hisselerin toplam fiyatı. Mr = milyar $, Mn = milyon $.">Değer</th>
+          <th data-k="rec_key" title="Analist görüşü: Yahoo'nun toplu önerisi (güçlü al, al, tut, zayıf, sat). Az analist varsa güvenilirliği düşer.">Analist görüşü</th>
+          <th data-k="earnings_date" title="Bilanço: sonraki sonuç açıklama tarihi (Yahoo tahmini). Bilanço öncesi ve sonrası fiyat oynaklığı artar.">Bilanço</th>
+          <th class="l">Not</th>
+        </tr></thead>
+        <tbody data-draw="tablo"></tbody>
+      </table>
+    </div>
+    <p class="hs-note" data-draw="tablo_not"></p>
+    <p class="hs-note">Başlığa tıklayınca o sütuna göre sıralanır. Zirveden: 52 haftalık zirveye göre, Hedefe: Yahoo'daki ortalama analist hedefine göre uzaklık. İkisi de sayfada hesaplanır.</p>
+  </section>
+
+  <section class="hs-card" id="sektorler" data-pane="tarayici">
+    <h2>Filtreden geçenlerin sektörleri</h2>
+    <div data-draw="sektor_grafik"></div>
+  </section>
+
+  <section class="hs-card" id="portfoy" data-pane="portfoy" hidden>
+    <h2>Portföyüm ve izleme listem</h2>
+    <div class="hs-wrap">
+      <table id="hs-portfoy" data-row-key="symbol">
+        <thead><tr>
+          <th class="l">Sembol</th><th class="l">Şirket</th><th class="l">Liste</th><th>Fiyat $</th><th>Gün</th><th>İleri F/K</th><th>Net marj</th><th>Satış büy. (gelecek yıl)</th><th>Zirveden</th><th>Hedefe</th><th>Analist görüşü</th><th>Bilanço</th>
+        </tr></thead>
+        <tbody data-draw="portfoy"></tbody>
+      </table>
+    </div>
+    <p class="hs-note">Alış fiyatların ve adetlerin bu veride yok, kâr/zarar için Trade Republic ekranına bak. Memory/disk şirketleri (MU, SNDK, WDC, STX) döngüsel: düşük ileri F/K zirve kazançlarından gelir, tuzak olabilir.</p>
+  </section>
+
+  <p class="hs-note">Kaynak: Yahoo Finance (quoteSummary), GitHub Actions ile her iş günü 22:45 Berlin saatinde alınır. Bu sayfa her hisse için 60 kadar değeri gösterir. Hedef fiyat, tahmin ve ileri F/K Yahoo'nun kendi tanımıdır, başka sitelerdekiyle küçük farklar gösterebilir. Yatırım tavsiyesi değildir.</p>
+</main>
+
+<script>
+/* Küçük veri katmanı: artifact'taki dash.* arayüzünün yerine geçer. */
+window.dash = (function () {
+  const KAYNAK = {
+    hisseler: 'veri/hisse_ozet.csv',
+    mali: 'veri/mali_tablo.csv',
+    takvim: 'veri/takvim.csv',
+    haberler: 'veri/haberler.csv'
+  };
+  const durum = {}, calcs = {}, cizimler = {};
+  let surum = 0, bekle = null;
+  const bellek = {};
+  function veri(id) {
+    if (calcs[id]) {
+      const c = calcs[id];
+      const girdi = c.inputs.map((i) => veri(i));
+      if (girdi.some((g) => g.status === 'error')) return { status: 'error', data: [] };
+      if (girdi.some((g) => g.status !== 'ok')) return { status: 'loading', data: [] };
+      if (!bellek[id] || bellek[id].s !== surum) bellek[id] = { s: surum, d: c.fn(...girdi.map((g) => g.data)) };
+      return { status: 'ok', data: bellek[id].d };
+    }
+    if (durum[id]) return durum[id];
+    return { status: 'missing', data: [] };
+  }
+  function calistir(ad) {
+    const f = cizimler[ad];
+    if (!f) return;
+    document.querySelectorAll('[data-draw="' + ad + '"]').forEach((el) => {
+      try { f(el); } catch (e) { console.error(ad, e); }
+    });
+  }
+  function hepsi() { Object.keys(cizimler).forEach(calistir); }
+  function sonra() { clearTimeout(bekle); bekle = setTimeout(hepsi, 30); }
+  function yukle(id) {
+    durum[id] = { status: 'loading', data: [] };
+    const url = KAYNAK[id] + '?t=' + Math.floor(Date.now() / 600000);
+    return fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => {
+      durum[id] = { status: 'ok', data: d3.csvParse(t) };
+      surum++; sonra();
+    }).catch((e) => { console.error(id, e); durum[id] = { status: 'error', data: [], message: String(e) }; surum++; sonra(); });
+  }
+  return {
+    data: veri,
+    calc: (id, o) => { calcs[id] = o; },
+    draw: (ad, f) => { if (f) cizimler[ad] = f; calistir(ad); },
+    colors: ['#4c78a8', '#f58518', '#54a24b', '#e45756'],
+    start: () => Promise.all(Object.keys(KAYNAK).map(yukle))
+  };
+})();
+</script>
+
+<script>
+dash.calc('hisse_sayisal', {
+  inputs: ['hisseler'],
+  fn: (hisseler) => {
+    const metin = ['symbol', 'name', 'sector', 'industry', 'exchange', 'currency', 'price_time', 'rec_key', 'earnings_date'];
+    return hisseler.map((r) => {
+      const o = {};
+      for (const k in r) {
+        const v = r[k];
+        if (metin.includes(k)) o[k] = v == null ? '' : String(v);
+        else o[k] = (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+      }
+      o.from_high = (o.price && o.high_52w) ? o.price / o.high_52w - 1 : null;
+      o.upside = (o.price && o.target_mean) ? o.target_mean / o.price - 1 : null;
+      return o;
+    });
+  }
+});
+dash.calc('genel', {
+  inputs: ['hisseler'],
+  fn: (hisseler) => {
+    const sayim = {};
+    hisseler.forEach((r) => { if (r.price_time) sayim[r.price_time] = (sayim[r.price_time] || 0) + 1; });
+    const sirali = Object.entries(sayim).sort((a, b) => b[1] - a[1]);
+    return [{ toplam: hisseler.length, tarih: sirali.length ? sirali[0][0] : '', guncel: sirali.length ? sirali[0][1] : 0 }];
+  }
+});
+dash.calc('mali_sayisal', {
+  inputs: ['mali'],
+  fn: (mali) => mali.map((r) => {
+    const o = {};
+    for (const k in r) {
+      const v = r[k];
+      if (k === 'symbol' || k === 'type' || k === 'period') o[k] = v == null ? '' : String(v);
+      else o[k] = (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+    }
+    return o;
+  })
+});
+</script>
+
+<script>
+(function () {
+  const ISTENMEYEN = ['FCX', 'UBER', 'NU', 'PODD', 'LLY', 'MRNA'];
+  const DONGUSEL = ['MU', 'SNDK', 'WDC', 'STX'];
+  const PORTFOY = ['NVDA', 'CEG', 'ASML', 'NOW', 'VRT', 'TSM', 'MCHP', 'GLW', 'POWL', 'AMZN', 'MSFT'];
+  const IZLEME = ['GOOGL', 'GEV', 'CIEN', 'ALNY', 'MU'];
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const GORUS = { strong_buy: 'Güçlü al', buy: 'Al', hold: 'Tut', underperform: 'Zayıf', sell: 'Sat', none: '' };
+  const PRESET = {
+    emre: { f_pe: 25, f_margin: 5, f_growth: 12, f_drop: 20, f_up: 20, f_cap: 2, f_an: 3 },
+    gevsek: { f_pe: 30, f_margin: 0, f_growth: 8, f_drop: 15, f_up: 15, f_cap: 1, f_an: 3 },
+    siki: { f_pe: 20, f_margin: 10, f_growth: 15, f_drop: 30, f_up: 30, f_cap: 5, f_an: 5 },
+    hepsi: { f_pe: '', f_margin: '', f_growth: '', f_drop: '', f_up: '', f_cap: '', f_an: '' }
+  };
+  const S = { key: 'upside', dir: -1, sector: '' };
+  const num = (id) => { const el = document.getElementById(id); if (!el || el.value === '') return null; const v = Number(el.value); return isNaN(v) ? null : v; };
+  const fmtD = d3.format(',.2f');
+  const pct = (v, plus) => v == null ? '–' : d3.format(plus ? '+.1%' : '.0%')(v);
+  const cap = (v) => v == null ? '–' : v >= 1e12 ? (v / 1e12).toFixed(2) + ' T' : v >= 1e9 ? (v / 1e9).toFixed(1) + ' Mr' : (v / 1e6).toFixed(0) + ' Mn';
+  const trTarih = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Number(m[3]) + ' ' + AYLAR[Number(m[2]) - 1] + ' ' + m[1] : '–'; };
+  const kisaTarih = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Number(m[3]) + ' ' + AYLAR[Number(m[2]) - 1].slice(0, 3) + ' ' + m[1].slice(2) : '–'; };
+  const hazir = () => { const g = dash.data('hisse_sayisal'); return g.status === 'ok' ? g.data : null; };
+
+  function secili() {
+    const rows = hazir() || [];
+    const pe = num('f_pe'), mg = num('f_margin'), gr = num('f_growth'), dr = num('f_drop'), up = num('f_up'), cp = num('f_cap'), an = num('f_an');
+    const q = (document.getElementById('f_q').value || '').trim().toLowerCase();
+    const gizle = document.getElementById('f_hide').checked;
+    return rows.filter((r) => {
+      if (pe != null && !(r.pe_forward != null && r.pe_forward > 0 && r.pe_forward <= pe)) return false;
+      if (mg != null && !(r.profit_margin != null && r.profit_margin * 100 >= mg)) return false;
+      if (gr != null && !(r.rev_growth_next_year != null && r.rev_growth_next_year * 100 >= gr)) return false;
+      if (dr != null && !(r.from_high != null && r.from_high * -100 >= dr)) return false;
+      if (up != null && !(r.upside != null && r.upside * 100 >= up)) return false;
+      if (cp != null && !(r.market_cap != null && r.market_cap >= cp * 1e9)) return false;
+      if (an != null && !(r.analysts != null && r.analysts >= an)) return false;
+      if (S.sector && r.sector !== S.sector) return false;
+      if (q && !(r.symbol.toLowerCase().includes(q) || r.name.toLowerCase().includes(q))) return false;
+      if (gizle && ISTENMEYEN.includes(r.symbol)) return false;
+      return true;
+    });
+  }
+  function sirala(rows) {
+    const k = S.key, d = S.dir;
+    return rows.slice().sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * d;
+    });
+  }
+  function td(tr, text, cls) {
+    const c = document.createElement('td');
+    c.textContent = text;
+    if (cls) c.className = cls;
+    tr.appendChild(c);
+    return c;
+  }
+  function satir(r, portfoyModu, liste) {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.symbol;
+    td(tr, r.symbol, 'l');
+    td(tr, r.name, 'l name');
+    if (portfoyModu) { const c = td(tr, '', 'l'); const t = document.createElement('span'); t.className = 'tag'; t.textContent = liste; c.appendChild(t); }
+    else td(tr, r.sector, 'l mut');
+    td(tr, r.price == null ? '–' : fmtD(r.price));
+    td(tr, pct(r.day_change, true), r.day_change == null ? '' : r.day_change >= 0 ? 'up' : 'down');
+    td(tr, r.pe_forward == null ? '–' : r.pe_forward.toFixed(1));
+    td(tr, pct(r.profit_margin));
+    td(tr, pct(r.rev_growth_next_year));
+    td(tr, pct(r.from_high, true), 'down');
+    td(tr, pct(r.upside, true), r.upside == null ? '' : r.upside >= 0 ? 'up' : 'down');
+    if (!portfoyModu) td(tr, cap(r.market_cap));
+    td(tr, GORUS[r.rec_key] != null ? GORUS[r.rec_key] : (r.rec_key || '–'));
+    td(tr, kisaTarih(r.earnings_date), 'mut');
+    if (!portfoyModu) {
+      const c = td(tr, '', 'l');
+      if (DONGUSEL.includes(r.symbol)) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'döngüsel'; c.appendChild(t); }
+    }
+    return tr;
+  }
+  function yenile() {
+    dash.draw('tablo'); dash.draw('tablo_not'); dash.draw('n_gecen'); dash.draw('sektor_grafik');
+  }
+
+  dash.draw('g_toplam', (el) => { const g = dash.data('genel'); el.textContent = g.status === 'ok' && g.data.length ? d3.format(',')(g.data[0].toplam) : '—'; });
+  dash.draw('g_tarih', (el) => { const g = dash.data('genel'); el.textContent = g.status === 'ok' && g.data.length ? trTarih(g.data[0].tarih) : '—'; });
+  dash.draw('g_guncel', (el) => { const g = dash.data('genel'); el.textContent = g.status === 'ok' && g.data.length ? d3.format(',')(g.data[0].guncel) : '—'; });
+  dash.draw('n_gecen', (el) => { el.textContent = hazir() ? d3.format(',')(secili().length) : '—'; });
+  dash.draw('durum', (el) => {
+    const g = dash.data('hisse_sayisal');
+    if (g.status === 'ok') { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = g.status === 'loading' ? 'Veri yükleniyor…' : 'Veri yüklenemedi (henüz ilk veri dosyası oluşmamış olabilir).';
+  });
+  dash.draw('sektor_sec', (sel) => {
+    const rows = hazir() || [];
+    const sek = Array.from(new Set(rows.map((r) => r.sector).filter(Boolean))).sort();
+    sel.replaceChildren(new Option('Tümü', ''), ...sek.map((s) => new Option(s, s)));
+    sel.value = S.sector;
+    sel.onchange = () => { S.sector = sel.value; yenile(); };
+  });
+  dash.draw('tablo', (tb) => {
+    const rows = hazir();
+    if (!rows) { tb.replaceChildren(); return; }
+    tb.replaceChildren(...sirala(secili()).slice(0, 200).map((r) => satir(r, false)));
+  });
+  dash.draw('tablo_not', (el) => {
+    const n = hazir() ? secili().length : 0;
+    el.textContent = !hazir() ? '' : n > 200 ? d3.format(',')(n) + ' hisseden ilk 200 gösteriliyor. Daha az sonuç için filtreyi sıkılaştır.' : n === 0 ? 'Bu filtreyi geçen hisse yok. Koşulları gevşet.' : '';
+  });
+  dash.draw('sektor_grafik', (el) => {
+    const rows = hazir();
+    if (!rows) { el.replaceChildren(); return; }
+    const sayim = d3.rollups(secili(), (v) => v.length, (r) => r.sector || 'Belirsiz').sort((a, b) => b[1] - a[1]);
+    if (!sayim.length) { el.textContent = 'Filtreyi geçen hisse yok.'; return; }
+    const W = Math.max(el.clientWidth || 320, 240), rowH = 26, L = Math.min(170, W * 0.42), R = 40;
+    const x = d3.scaleLinear([0, d3.max(sayim, (d) => d[1])], [0, W - L - R]);
+    const svg = d3.create('svg').attr('width', W).attr('height', sayim.length * rowH + 4).attr('role', 'img')
+      .attr('aria-label', 'Filtreyi geçen hisselerin sektörlere göre sayısı');
+    const g = svg.selectAll('g').data(sayim).join('g').attr('transform', (d, i) => 'translate(0,' + (i * rowH + 2) + ')');
+    g.append('text').attr('x', L - 8).attr('y', 15).attr('text-anchor', 'end').style('fill', 'currentColor').style('opacity', 0.7).style('font-size', '12px').text((d) => d[0]);
+    g.append('rect').attr('x', L).attr('y', 3).attr('height', 16).attr('rx', 3).attr('width', (d) => Math.max(2, x(d[1]))).style('fill', dash.colors[0]);
+    g.append('text').attr('x', (d) => L + Math.max(2, x(d[1])) + 6).attr('y', 15).style('fill', 'currentColor').style('font-size', '12px').text((d) => d[1]);
+    el.replaceChildren(svg.node());
+  });
+  dash.draw('portfoy', (tb) => {
+    const rows = hazir();
+    if (!rows) { tb.replaceChildren(); return; }
+    const by = {}; rows.forEach((r) => { by[r.symbol] = r; });
+    const liste = PORTFOY.map((s) => [s, 'portföy']).concat(IZLEME.map((s) => [s, 'izleme']));
+    tb.replaceChildren(...liste.filter(([s]) => by[s]).map(([s, l]) => satir(by[s], true, l)));
+  });
+
+  document.querySelectorAll('.hs-filters input').forEach((el) => el.addEventListener('input', yenile));
+  document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+    const p = PRESET[b.dataset.preset];
+    Object.keys(p).forEach((id) => { document.getElementById(id).value = p[id]; });
+    yenile();
+  }));
+  document.querySelectorAll('#hs-tablo th[data-k]').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (S.key === k) S.dir = -S.dir; else { S.key = k; S.dir = (k === 'symbol' || k === 'name' || k === 'sector') ? 1 : -1; }
+    document.querySelectorAll('#hs-tablo th').forEach((h) => h.classList.toggle('on', h === th));
+    dash.draw('tablo');
+  }));
+})();
+</script>
+
+<script>
+(function () {
+  const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const GUN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const H = { t: '' };
+  const tarih = (s, gun) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return s || '–'; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return (gun ? GUN[d.getUTCDay()] + ' ' : '') + Number(m[3]) + ' ' + AYLAR[Number(m[2]) - 1] + ' ' + m[1].slice(2); };
+  const guvenli = (u) => /^https?:\/\//.test(u || '');
+  function hucre(tr, txt, cls) { const c = tr.insertCell(); c.textContent = txt; if (cls) c.className = cls; return c; }
+  function link(tr, ad, url) {
+    const c = tr.insertCell(); c.className = 'l';
+    if (guvenli(url)) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = ad; c.appendChild(a); } else c.textContent = ad;
+  }
+  dash.draw('takvim_tablo', (el) => {
+    const g = dash.data('takvim');
+    if (g.status !== 'ok') { el.textContent = g.status === 'loading' ? 'Yükleniyor…' : 'Takvim yüklenemedi.'; return; }
+    const tbl = document.createElement('table'); tbl.className = 'hs-mali';
+    const hr = tbl.createTHead().insertRow();
+    ['Tarih', 'ET', 'Berlin', 'Olay', 'Tür', 'Kaynak', 'Not'].forEach((t, i) => { const h = document.createElement('th'); h.textContent = t; if (i === 0 || i >= 3) h.className = 'l'; hr.appendChild(h); });
+    const tb = tbl.createTBody();
+    g.data.slice().sort((a, b) => (a.date + (a.time_et || '99')).localeCompare(b.date + (b.time_et || '99'))).forEach((r) => {
+      const tr = tb.insertRow();
+      hucre(tr, tarih(r.date, true), 'l');
+      hucre(tr, r.time_et || '–'); hucre(tr, r.time_berlin || '–');
+      hucre(tr, r.event, 'l'); hucre(tr, r.category, 'l mut');
+      link(tr, r.source, r.url);
+      hucre(tr, r.note || '', 'l mut');
+    });
+    el.replaceChildren(tbl);
+  });
+  dash.draw('haber_filtre', (el) => {
+    const g = dash.data('haberler');
+    if (g.status !== 'ok') { el.replaceChildren(); return; }
+    const liste = ['', 'FED', 'NVDA', 'CEG', 'ASML', 'NOW', 'VRT', 'TSM', 'MCHP', 'GLW', 'POWL', 'AMZN', 'MSFT', 'GOOGL', 'GEV', 'CIEN', 'ALNY', 'MU'];
+    el.replaceChildren(...liste.map((t) => {
+      const b = document.createElement('button'); b.className = 'hs-btn' + (H.t === t ? ' on' : ''); b.textContent = t || 'Tümü';
+      b.onclick = () => { H.t = t; dash.draw('haber_filtre'); dash.draw('haber_tablo'); };
+      return b;
+    }));
+  });
+  dash.draw('haber_tablo', (el) => {
+    const g = dash.data('haberler');
+    if (g.status !== 'ok') { el.textContent = g.status === 'loading' ? 'Yükleniyor…' : 'Haberler yüklenemedi.'; return; }
+    const R = g.data.filter((r) => !H.t || r.ticker === H.t).sort((a, b) => (b.time_utc || b.date).localeCompare(a.time_utc || a.date)).slice(0, 300);
+    if (!R.length) { el.textContent = 'Bu başlıkta haber yok.'; return; }
+    const tbl = document.createElement('table'); tbl.className = 'hs-mali';
+    const hr = tbl.createTHead().insertRow();
+    ['Tarih', 'Hisse', 'Başlık', 'Kaynak'].forEach((t) => { const h = document.createElement('th'); h.textContent = t; h.className = 'l'; hr.appendChild(h); });
+    const tb = tbl.createTBody();
+    R.forEach((r) => {
+      const tr = tb.insertRow();
+      hucre(tr, tarih(r.date, false), 'l');
+      const c = tr.insertCell(); c.className = 'l'; const t = document.createElement('span'); t.className = 'tag'; t.textContent = r.ticker; c.appendChild(t);
+      const o = hucre(tr, r.title || r.summary || '', 'l'); o.style.whiteSpace = 'normal'; o.style.minWidth = '260px';
+      link(tr, r.source, r.url);
+    });
+    el.replaceChildren(tbl);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const CIZ = { tarayici: ['sektor_sec', 'tablo', 'tablo_not', 'n_gecen', 'sektor_grafik'], detay: ['d_baslik', 'd_oran', 'd_grafik', 'd_mali'], portfoy: ['portfoy'], takvim: ['takvim_tablo'], haberler: ['haber_filtre', 'haber_tablo'] };
+  function goster(t) {
+    document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== t; });
+    (CIZ[t] || []).forEach((n) => dash.draw(n));
+  }
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => goster(b.dataset.tab)));
+  document.querySelectorAll('#hs-tablo, #hs-portfoy').forEach((t) => t.addEventListener('click', (e) => {
+    const tr = e.target.closest('tbody tr'); if (tr && tr.dataset.key) goster('detay');
+  }));
+})();
+</script>
+
+<script>
+(function () {
+  const D = { sym: 'NVDA', per: 'A' };
+  const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const GELIR = [['Revenue', 'Gelir (satış)'], ['CostOfRevenue', 'Satışların maliyeti'], ['GrossProfit', 'Brüt kâr'], ['_gm', 'Brüt marj'], ['OperatingExpense', 'Faaliyet giderleri'], ['ResearchAndDevelopment', 'Ar-Ge'], ['SellingGeneralAndAdministration', 'Satış, genel ve yönetim'], ['OperatingIncome', 'Faaliyet kârı'], ['_om', 'Faaliyet marjı'], ['InterestExpense', 'Faiz gideri'], ['PretaxIncome', 'Vergi öncesi kâr'], ['TaxProvision', 'Vergi'], ['NetIncome', 'Net kâr'], ['_nm', 'Net marj'], ['_rg', 'Gelir değişimi'], ['_ng', 'Net kâr değişimi'], ['DepreciationAndAmortization', 'Amortisman'], ['StockBasedCompensation', 'Hisse bazlı ödeme']];
+  const BILANCO = [['CashCashEquivalentsAndShortTermInvestments', 'Nakit ve kısa vadeli yatırımlar'], ['AccountsReceivable', 'Alacaklar'], ['Inventory', 'Stoklar'], ['CurrentAssets', 'Dönen varlıklar'], ['NetPPE', 'Net maddi duran varlık'], ['Goodwill', 'Şerefiye'], ['TotalAssets', 'Toplam varlıklar'], ['CurrentLiabilities', 'Kısa vadeli yükümlülükler'], ['TotalDebt', 'Toplam borç'], ['LongTermDebt', 'Uzun vadeli borç'], ['NetDebt', 'Net borç'], ['TotalLiabilitiesNetMinorityInterest', 'Toplam yükümlülükler'], ['StockholdersEquity', 'Özsermaye'], ['RetainedEarnings', 'Birikmiş kâr'], ['WorkingCapital', 'İşletme sermayesi'], ['OrdinarySharesNumber', 'Hisse adedi']];
+  const NAKIT = [['OperatingCashFlow', 'İşletme nakit akışı'], ['CapitalExpenditure', 'Yatırım harcaması'], ['FreeCashFlow', 'Serbest nakit akışı'], ['CashDividendsPaid', 'Ödenen temettü'], ['RepurchaseOfCapitalStock', 'Hisse geri alımı']];
+  const TIP = {
+    'Piyasa değeri': 'Piyasa değeri\nŞirketin tüm hisselerinin toplam fiyatı.\nYorum: Büyüklüğü gösterir. Küçük şirketler (10 Mr $ altı) genelde daha oynaktır.',
+    'F/K (son 12 ay)': 'Fiyat/Kazanç (son 12 ay)\nHisse fiyatının son 12 aydaki hisse başı kâra oranı, yani kaç yıllık kârına işlem gördüğü.\nYorum: Düşük olması tek başına ucuz demek değil, sektörle ve büyümeyle kıyasla. Zarar eden şirkette anlamlı değildir.',
+    'İleri F/K': 'İleri Fiyat/Kazanç\nFiyatın, önümüzdeki 12 ay için analistlerin beklediği hisse başı kâra oranı.\nYorum: Son 12 ay F/K\'dan çok düşükse kâr artışı bekleniyor demektir. Tahmin düşerse oran yükselir. Yahoo tanımı diğer sitelerden biraz farklı çıkabilir.',
+    'PEG': 'PEG oranı\nF/K\'nın beklenen kâr büyümesine bölünmüşü.\nYorum: 1 civarı büyümeye göre makul, 2 üstü pahalı sayılır. Boşsa Yahoo hesaplayamamıştır.',
+    'Fiyat/Satış': 'Fiyat/Satış\nPiyasa değerinin son 12 ay satışlarına oranı.\nYorum: Kâr etmeyen şirketlerde işe yarar. Sadece aynı sektördeki şirketlerle kıyasla.',
+    'Fiyat/Defter': 'Fiyat/Defter değeri\nPiyasa değerinin özsermayeye oranı.\nYorum: 1 altı, şirketin kayıtlı varlık değerinin altında işlem görüyor demektir. Yazılım ve çip şirketlerinde yüksek olması normaldir.',
+    'FD/FAVÖK': 'Firma değeri / FAVÖK\nPiyasa değeri + net borcun, faiz, vergi ve amortisman öncesi kâra oranı.\nYorum: Borcu da hesaba kattığı için F/K\'dan adildir. Sektöre göre değişir, kabaca 10 altı ucuz, 20 üstü pahalı.',
+    'FD/Satış': 'Firma değeri / Satış\nBorç dahil şirket değerinin satışa oranı.\nYorum: Borcu farklı şirketleri Fiyat/Satış\'tan daha adil karşılaştırır.',
+    'Brüt marj': 'Brüt kâr marjı\n(Satış − satış maliyeti) / satış.\nYorum: Ürünün kendi kârlılığıdır. Yüksek ve artıyorsa fiyatlama gücü var demektir.',
+    'Faaliyet marjı': 'Faaliyet kâr marjı\nFaaliyet kârının satışa oranı (Ar-Ge ve genel giderler dahil).\nYorum: Şirketin asıl işinden ne kadar kazandığını gösterir. Düşüş trendi maliyet baskısı işaretidir.',
+    'Net marj': 'Net kâr marjı\nNet kârın satışa oranı.\nYorum: %5 altı ince, %20 üstü çok güçlü kabul edilir. Sektöre göre değişir.',
+    'FAVÖK marjı': 'FAVÖK marjı\nFaiz, vergi ve amortisman öncesi kârın satışa oranı.\nYorum: Sermaye yoğun şirketlerde (enerji, sanayi) operasyonel kârlılığı kıyaslamak için kullanılır.',
+    'ROE': 'Özsermaye getirisi (ROE)\nNet kâr / özsermaye.\nYorum: %15 üstü iyi sayılır. Yüksek borçla şişmiş olabilir, borç/özsermayeye de bak.',
+    'ROA': 'Varlık getirisi (ROA)\nNet kâr / toplam varlık.\nYorum: %5 üstü iyi. Sermaye yoğun sektörlerde düşük olması normaldir.',
+    'Satış büy. (son 12 ay)': 'Son dönem satış büyümesi\nYahoo\'nun verdiği, son çeyreğin geçen yılın aynı çeyreğine göre satış değişimi.\nYorum: Yatırımcı hızlanma arar. Yavaşlayan büyüme hisse için genelde olumsuzdur.',
+    'Kâr büy. (son 12 ay)': 'Son dönem kâr büyümesi\nYahoo\'nun verdiği, son çeyrek net kârının geçen yılın aynı çeyreğine göre değişimi.\nYorum: Tek çeyreğe dayandığı için oynak olabilir.',
+    'Satış büy. (bu yıl)': 'Bu yıl satış büyümesi (tahmin)\nAnalist ortalamasının bu yıl için beklediği satış artışı.\nYorum: Tahmindir, gerçekleşen değil.',
+    'Satış büy. (gelecek yıl)': 'Gelecek yıl satış büyümesi (tahmin)\nAnalistlerin gelecek yıl için beklediği satış artışı.\nYorum: Filtrendeki büyüme ölçütü budur. Tahmin revizyonları fiyatı hızla etkiler.',
+    'EPS büy. (bu yıl)': 'Bu yıl hisse başı kâr büyümesi (tahmin)\nAnalist ortalaması.\nYorum: Satıştan hızlı büyüyorsa marj artıyor demektir.',
+    'EPS büy. (gelecek yıl)': 'Gelecek yıl hisse başı kâr büyümesi (tahmin)\nAnalist ortalaması.\nYorum: İleri F/K\'yı etkileyen asıl rakamdır.',
+    'Nakit': 'Nakit\nŞirketin kasasındaki nakit ve kısa vadeli yatırımlar.\nYorum: Borçla birlikte bak. Nakdi borçtan fazla olan şirket daha güvenlidir.',
+    'Toplam borç': 'Toplam borç\nKısa ve uzun vadeli tüm finansal borçlar.\nYorum: Tek başına anlam taşımaz, nakit, FAVÖK ve özsermayeyle kıyasla.',
+    'Borç/Özsermaye': 'Borç/Özsermaye\nYahoo yüzde olarak verir (60 = %60).\nYorum: 100 üstü, borcun özsermayeden fazla olduğunu gösterir. Sanayi için normal olabilir, dalgalı gelirli şirketlerde risktir.',
+    'Cari oran': 'Cari oran\nDönen varlıklar / kısa vadeli yükümlülükler.\nYorum: 1 altı kısa vadeli ödeme riski işaretidir, 1,5-3 arası rahat kabul edilir.',
+    'Serbest nakit akışı': 'Serbest nakit akışı (FCF)\nİşletme nakit akışı − yatırım harcaması.\nYorum: Kârın gerçek nakde dönüp dönmediğini gösterir. Büyüme için çok yatırım yapan şirkette negatif olabilir.',
+    'İşletme nakit akışı': 'İşletme nakit akışı\nNormal faaliyetlerden elde edilen nakit.\nYorum: Net kârdan düşük ve düşüyorsa kâr kalitesini sorgula.',
+    'Satış (son 12 ay)': 'Satış (son 12 ay)\nSon dört çeyreğin toplam satışı.',
+    'FAVÖK (son 12 ay)': 'FAVÖK (son 12 ay)\nSon dört çeyreğin faiz, vergi ve amortisman öncesi kârı.',
+    'Temettü verimi': 'Temettü verimi\nYıllık temettünün hisse fiyatına oranı.\nYorum: Fiyat düşünce verim yükselir, bu iyi haber değildir. Dağıtım oranına birlikte bak.',
+    'Dağıtım oranı': 'Temettü dağıtım oranı\nKârın yüzde kaçının temettü olarak dağıtıldığı.\nYorum: %80 üstü sürdürülebilirlik riski taşır.',
+    'Beta': 'Beta\nHissenin piyasaya göre oynaklığı.\nYorum: 1 piyasa gibi, 1,5 piyasanın yaklaşık 1,5 katı oynar demektir.',
+    'Zirveden': 'Zirveden uzaklık\nFiyatın 52 haftalık zirveye göre farkı.\nYorum: −%40, zirveden %40 düşmüş demektir. Bu tek başına fırsat değil, düşüşün nedenine bak.',
+    '52 hafta aralığı': '52 hafta aralığı\nSon bir yılın en düşük ve en yüksek fiyatı.\nYorum: Fiyatın bu aralıkta nerede durduğunu gösterir.',
+    '50 / 200 gün ort.': '50 ve 200 günlük ortalama\nSon 50 ve 200 işlem gününün ortalama fiyatı.\nYorum: Fiyat 200 günlük ortalamanın altındaysa uzun vadeli trend zayıftır.',
+    'Analist hedefi': 'Analist hedef fiyatı\nYahoo\'daki analistlerin ortalama 12 aylık hedefi (en düşük-en yüksek).\nYorum: Aralık genişse analistler hemfikir değil. Hedefler genelde fiyatı geriden takip eder.',
+    'Hedefe': 'Hedefe potansiyel\nOrtalama hedef fiyatın bugünkü fiyata göre farkı.\nYorum: Tek başına alım sinyali değildir, hedefler gecikmeli güncellenir.',
+    'Analist görüşü': 'Analist görüşü\nYahoo\'nun toplu önerisi ve parantezde analist sayısı.\nYorum: Az analist varsa güvenilirlik düşüktür.',
+    'Gelecek yıl EPS': 'Gelecek yıl hisse başı kâr (tahmin)\nAnalist ortalaması, dolar.',
+    'İçeriden %': 'İçeriden sahiplik\nYönetici ve yönetim kurulunun sahip olduğu hisse oranı.\nYorum: Yüksekse yönetim hissedarla aynı yöndedir.',
+    'Kurumsal %': 'Kurumsal sahiplik\nFon ve kurumların elindeki hisse oranı.\nYorum: Çok yüksekse satış baskısı büyük fon çıkışlarından gelebilir.',
+    'Açık pozisyon (float)': 'Açığa satış oranı\nDolaşımdaki hisselerin ne kadarının düşüş beklentisiyle açığa satıldığı.\nYorum: %10 üstü düşüş bahsinin yoğun olduğunu gösterir, sert yükselişlerde (short squeeze) hız da verebilir.',
+    'Sonraki bilanço': 'Sonraki bilanço tarihi\nYorum: Bilanço öncesi ve sonrası fiyat oynaklığı artar.'
+  };
+  const TIPK = {
+    'Gelir (satış)': 'Şirketin dönem boyunca sattığı mal ve hizmetlerden elde ettiği toplam gelir.',
+    'Brüt kâr': 'Satıştan satış maliyeti düşülünce kalan.',
+    'Faaliyet kârı': 'Asıl işten kalan kâr, faiz ve vergi öncesi.',
+    'Net kâr': 'Her şey düşüldükten sonra hissedara kalan kâr.',
+    'Serbest nakit akışı': 'İşletme nakit akışı eksi yatırım harcaması. Kârın nakde dönüp dönmediğini gösterir.',
+    'Net borç': 'Toplam borç eksi nakit. Negatifse şirketin net nakdi var.',
+    'Özsermaye': 'Varlıklardan yükümlülükler düşülünce hissedarlara ait kısım.',
+    'İşletme sermayesi': 'Dönen varlıklar eksi kısa vadeli yükümlülükler. Günlük işi finanse eden pay.',
+    'Hisse adedi': 'Dolaşımdaki hisse sayısı. Düşüyorsa geri alım, artıyorsa yeni hisse çıkarılıyor.',
+    'Hisse bazlı ödeme': 'Çalışanlara hisseyle ödenen tutar. Gerçek bir maliyettir, hissedarın payını seyreltir.',
+    'Şerefiye': 'Satın almalarda, satın alınan şirketin defter değerinin üstünde ödenen tutar. Büyükse değer düşüklüğü riski var.'
+  };
+  const para = (v) => {
+    if (v == null) return '–';
+    const a = Math.abs(v), s = v < 0 ? '−' : '';
+    if (a >= 1e9) return s + (a / 1e9).toFixed(2) + ' Mr';
+    if (a >= 1e6) return s + (a / 1e6).toFixed(1) + ' Mn';
+    return s + d3.format(',.0f')(a);
+  };
+  const pct = (v, plus) => v == null || !isFinite(v) ? '–' : d3.format(plus ? '+.1%' : '.1%')(v);
+  const x2 = (v) => v == null ? '–' : v.toFixed(2);
+  const donem = (s) => { const m = /^(\d{4})-(\d{2})/.exec(s || ''); return m ? AY[Number(m[2]) - 1] + ' ' + m[1].slice(2) : s; };
+  const hisse = () => { const g = dash.data('hisse_sayisal'); if (g.status !== 'ok') return null; return g.data.find((r) => r.symbol === D.sym) || null; };
+  const maliSatirlar = () => {
+    const g = dash.data('mali_sayisal'); if (g.status !== 'ok') return null;
+    return g.data.filter((r) => r.symbol === D.sym && r.type === D.per && (r.Revenue != null || r.NetIncome != null || r.TotalAssets != null || r.OperatingCashFlow != null)).sort((a, b) => a.period.localeCompare(b.period));
+  };
+  function sec(sym) {
+    D.sym = sym;
+    document.querySelectorAll('.hs-sym').forEach((i) => { i.value = sym; });
+    ['d_baslik', 'd_oran', 'd_grafik', 'd_mali'].forEach((n) => dash.draw(n));
+  }
+  dash.draw('d_baslik', (el) => {
+    const r = hisse();
+    if (!r) { el.textContent = dash.data('hisse_sayisal').status === 'ok' ? D.sym + ' listede yok.' : 'Yükleniyor…'; return; }
+    el.replaceChildren();
+    const a = document.createElement('span'); a.className = 'sym'; a.textContent = r.symbol;
+    const b = document.createElement('span'); b.textContent = r.name + ' · ' + r.sector + (r.industry ? ' · ' + r.industry : '');
+    const c = document.createElement('span'); c.className = 'px'; c.textContent = r.price == null ? '–' : '$' + d3.format(',.2f')(r.price);
+    const d = document.createElement('span'); d.className = r.day_change >= 0 ? 'up' : 'down'; d.textContent = ' ' + pct(r.day_change, true);
+    el.append(a, b, c, d);
+  });
+  dash.draw('d_oran', (el) => {
+    const r = hisse();
+    if (!r) { el.replaceChildren(); return; }
+    const hedef = r.target_mean == null ? '–' : '$' + r.target_mean.toFixed(0) + (r.target_low != null && r.target_high != null ? ' (' + r.target_low.toFixed(0) + '–' + r.target_high.toFixed(0) + ')' : '');
+    const T = [
+      ['Piyasa değeri', para(r.market_cap)], ['F/K (son 12 ay)', x2(r.pe_trailing)], ['İleri F/K', x2(r.pe_forward)], ['PEG', x2(r.peg)],
+      ['Fiyat/Satış', x2(r.price_to_sales)], ['Fiyat/Defter', x2(r.price_to_book)], ['FD/FAVÖK', x2(r.ev_to_ebitda)], ['FD/Satış', x2(r.ev_to_sales)],
+      ['Brüt marj', pct(r.gross_margin)], ['Faaliyet marjı', pct(r.operating_margin)], ['Net marj', pct(r.profit_margin)], ['FAVÖK marjı', pct(r.ebitda_margin)],
+      ['ROE', pct(r.roe)], ['ROA', pct(r.roa)], ['Satış büy. (son 12 ay)', pct(r.rev_growth_ttm, true)], ['Kâr büy. (son 12 ay)', pct(r.earn_growth_ttm, true)],
+      ['Satış büy. (bu yıl)', pct(r.rev_growth_cur_year, true)], ['Satış büy. (gelecek yıl)', pct(r.rev_growth_next_year, true)], ['EPS büy. (bu yıl)', pct(r.eps_growth_cur_year, true)], ['EPS büy. (gelecek yıl)', pct(r.eps_growth_next_year, true)],
+      ['Nakit', para(r.cash)], ['Toplam borç', para(r.debt)], ['Borç/Özsermaye', x2(r.debt_to_equity)], ['Cari oran', x2(r.current_ratio)],
+      ['Serbest nakit akışı', para(r.free_cash_flow)], ['İşletme nakit akışı', para(r.operating_cash_flow)], ['Satış (son 12 ay)', para(r.revenue_ttm)], ['FAVÖK (son 12 ay)', para(r.ebitda_ttm)],
+      ['Temettü verimi', pct(r.dividend_yield)], ['Dağıtım oranı', pct(r.payout_ratio)], ['Beta', x2(r.beta)], ['Zirveden', pct(r.from_high, true)],
+      ['52 hafta aralığı', r.low_52w != null && r.high_52w != null ? r.low_52w.toFixed(0) + '–' + r.high_52w.toFixed(0) : '–'], ['50 / 200 gün ort.', r.avg_50d != null && r.avg_200d != null ? r.avg_50d.toFixed(0) + ' / ' + r.avg_200d.toFixed(0) : '–'],
+      ['Analist hedefi', hedef], ['Hedefe', pct(r.upside, true)], ['Analist görüşü', (r.rec_key || '–') + (r.analysts ? ' (' + r.analysts + ')' : '')], ['Gelecek yıl EPS', x2(r.eps_next_year)],
+      ['İçeriden %', pct(r.insider_pct)], ['Kurumsal %', pct(r.institution_pct)], ['Açık pozisyon (float)', pct(r.short_pct_float)], ['Sonraki bilanço', r.earnings_date || '–']
+    ];
+    el.replaceChildren(...T.map(([k, v]) => {
+      const t = document.createElement('div'); t.className = 'hs-tile'; t.tabIndex = 0; t.setAttribute('aria-label', k); if (TIP[k]) { t.dataset.tip = TIP[k]; t.title = TIP[k]; }
+      const a = document.createElement('div'); a.className = 'k'; a.textContent = k;
+      const b = document.createElement('div'); b.className = 'v'; b.textContent = v;
+      t.append(a, b); return t;
+    }));
+  });
+  dash.draw('d_grafik', (el) => {
+    const rows = maliSatirlar();
+    if (!rows) { el.textContent = 'Yükleniyor…'; return; }
+    const R = rows.filter((r) => r.Revenue != null || r.NetIncome != null);
+    if (!R.length) { el.textContent = 'Bu hisse için mali tablo yok.'; return; }
+    const W = Math.max(el.clientWidth || 320, 260), H = 200, m = { l: 52, r: 8, t: 10, b: 24 };
+    const vals = R.flatMap((r) => [r.Revenue, r.NetIncome]).filter((v) => v != null);
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), d3.max(vals)], [H - m.b, m.t]).nice();
+    const x0 = d3.scaleBand(R.map((r) => r.period), [m.l, W - m.r]).padding(0.25);
+    const x1 = d3.scaleBand(['Revenue', 'NetIncome'], [0, x0.bandwidth()]).padding(0.08);
+    const svg = d3.create('svg').attr('width', W).attr('height', H + 20).attr('role', 'img').attr('aria-label', 'Gelir ve net kâr');
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').style('font-size', '11px').style('fill', 'currentColor').style('opacity', 0.6).text((d) => para(d));
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'currentColor').style('opacity', 0.1);
+    const col = { Revenue: dash.colors[0], NetIncome: dash.colors[1] };
+    const g = svg.append('g').selectAll('g').data(R).join('g').attr('transform', (d) => 'translate(' + x0(d.period) + ',0)');
+    g.selectAll('rect').data((d) => ['Revenue', 'NetIncome'].filter((k) => d[k] != null).map((k) => ({ k, v: d[k], p: d.period }))).join('rect')
+      .attr('x', (d) => x1(d.k)).attr('width', x1.bandwidth()).attr('y', (d) => Math.min(y(d.v), y(0))).attr('height', (d) => Math.abs(y(d.v) - y(0))).attr('rx', 2).style('fill', (d) => col[d.k])
+      .append('title').text((d) => (d.k === 'Revenue' ? 'Gelir ' : 'Net kâr ') + donem(d.p) + ': ' + para(d.v));
+    svg.append('g').selectAll('text').data(R).join('text').attr('x', (d) => x0(d.period) + x0.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', 'currentColor').style('opacity', 0.7).text((d) => donem(d.period));
+    const lg = svg.append('g').attr('transform', 'translate(' + m.l + ',' + (H + 6) + ')');
+    [['Revenue', 'Gelir'], ['NetIncome', 'Net kâr']].forEach(([k, t], i) => {
+      lg.append('rect').attr('x', i * 90).attr('y', 0).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', col[k]);
+      lg.append('text').attr('x', i * 90 + 15).attr('y', 9).style('font-size', '12px').style('fill', 'currentColor').text(t);
+    });
+    el.replaceChildren(svg.node());
+  });
+  dash.draw('d_mali', (el) => {
+    const rows = maliSatirlar();
+    if (!rows) { el.textContent = 'Yükleniyor…'; return; }
+    if (!rows.length) { el.textContent = 'Bu hisse için mali tablo yok (piyasa değeri 1 milyar $ altı olabilir).'; return; }
+    const tbl = document.createElement('table'); tbl.className = 'hs-mali';
+    const thead = tbl.createTHead().insertRow();
+    const h0 = document.createElement('th'); h0.textContent = 'Kalem ($)'; thead.appendChild(h0);
+    rows.forEach((r) => { const h = document.createElement('th'); h.textContent = donem(r.period); thead.appendChild(h); });
+    const tb = tbl.createTBody();
+    const bas = (t) => { const tr = tb.insertRow(); tr.className = 'sec'; const c = tr.insertCell(); c.colSpan = rows.length + 1; c.textContent = t; };
+    const oran = (r, a, b) => (r[a] != null && r[b]) ? r[a] / r[b] : null;
+    const onceki = (i, k) => (i > 0 && rows[i - 1][k] != null && rows[i][k] != null && rows[i - 1][k] > 0) ? rows[i][k] / rows[i - 1][k] - 1 : null;
+    const satir = (etiket, f, alt) => {
+      const vals = rows.map((r, i) => f(r, i));
+      if (vals.every((v) => v == null || v === '–')) return;
+      const tr = tb.insertRow(); if (alt) tr.className = 'sub';
+      const c0 = tr.insertCell(); c0.textContent = etiket; if (TIPK[etiket]) c0.title = TIPK[etiket];
+      vals.forEach((v) => { tr.insertCell().textContent = v == null ? '–' : v; });
+    };
+    const blok = (liste) => liste.forEach(([k, e]) => {
+      if (k === '_gm') satir(e, (r) => { const v = oran(r, 'GrossProfit', 'Revenue'); return v == null ? null : pct(v); }, true);
+      else if (k === '_om') satir(e, (r) => { const v = oran(r, 'OperatingIncome', 'Revenue'); return v == null ? null : pct(v); }, true);
+      else if (k === '_nm') satir(e, (r) => { const v = oran(r, 'NetIncome', 'Revenue'); return v == null ? null : pct(v); }, true);
+      else if (k === '_rg') satir(e, (r, i) => { const v = onceki(i, 'Revenue'); return v == null ? null : pct(v, true); }, true);
+      else if (k === '_ng') satir(e, (r, i) => { const v = onceki(i, 'NetIncome'); return v == null ? null : pct(v, true); }, true);
+      else satir(e, (r) => r[k] == null ? null : para(r[k]));
+    });
+    bas('Gelir tablosu'); blok(GELIR);
+    bas('Bilanço'); blok(BILANCO);
+    bas('Nakit akışı'); blok(NAKIT);
+    el.replaceChildren(tbl);
+  });
+  document.querySelectorAll('#hs-tablo, #hs-portfoy').forEach((t) => t.addEventListener('click', (e) => {
+    const tr = e.target.closest('tbody tr'); if (!tr || !tr.dataset.key) return;
+    sec(tr.dataset.key);
+    const d = document.getElementById('detay'); if (d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  document.querySelectorAll('.hs-sym').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && i.value.trim()) sec(i.value.trim().toUpperCase()); }));
+  document.querySelectorAll('[data-per]').forEach((b) => b.addEventListener('click', () => {
+    D.per = b.dataset.per;
+    document.querySelectorAll('[data-per]').forEach((x) => x.classList.toggle('on', x === b));
+    dash.draw('d_grafik'); dash.draw('d_mali');
+  }));
+})();
+</script>
+
+<script>dash.start();</script>
+</body>
+</html>
