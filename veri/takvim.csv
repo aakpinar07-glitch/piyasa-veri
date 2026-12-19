@@ -1,0 +1,19 @@
+date,time_et,time_berlin,event,category,source,url,note
+2026-12-11,14:00,20:00,"Fed Guvernörü Waller konuşması (ödemeler, Atlantic Council)",Fed,Fed takvimi,https://www.federalreserve.gov/newsevents/2026-december.htm,
+2026-12-11,14:15,20:15,Fed Guvernörü Cook konuşması (New York Business Economists),Fed,Fed takvimi,https://www.federalreserve.gov/newsevents/2026-december.htm,
+2026-12-15,08:30,14:30,"PPI (üretici fiyatları), Kasım verisi",Enflasyon,BLS,https://www.bls.gov/schedule/news_release/,
+2026-12-15,10:00,16:00,"Bowman, Senato Bankacılık Komitesi duruşması",Fed,Fed takvimi,https://www.federalreserve.gov/newsevents/2026-december.htm,
+2026-12-16,09:15,15:15,Sanayi üretimi ve kapasite kullanımı (G.17),Büyüme,Fed takvimi,https://www.federalreserve.gov/newsevents/2026-december.htm,
+2026-12-17,,,NVDA için kongre etkinliği (tarih haberde 17 Aralık olarak geçiyor),Şirket (NVDA),Barchart / Webull,https://www.webull.com/news/16047792618112000,Resmi bir kaynakta doğrulayamadım
+2026-12-18,08:30,14:30,"Uluslararası işlemler (cari işlemler), 3. çeyrek",Büyüme,BEA,https://www.bea.gov/news/schedule,
+2026-12-23,08:30,14:30,GDP 3. tahmin (3. çeyrek) ve kurumsal kârlar,Büyüme,BEA,https://www.bea.gov/news/schedule,
+2026-12-23,08:30,14:30,"Kişisel gelir ve harcamalar, PCE (Kasım)",Enflasyon,BEA,https://www.bea.gov/news/schedule,
+2026-12-30,14:00,20:00,FOMC toplantı tutanakları (8-9 Aralık),Fed,Fed takvimi,https://www.federalreserve.gov/newsevents/2026-december.htm,
+2027-01-05,10:00,16:00,"JOLTS (açık iş sayısı), Kasım verisi",İstihdam,BLS,https://www.bls.gov/schedule/2027/01_sched.htm,
+2027-01-08,08:30,14:30,İstihdam raporu (Aralık verisi),İstihdam,BLS,https://www.bls.gov/schedule/2027/01_sched.htm,
+2027-01-13,08:30,14:30,TÜFE / CPI (Aralık verisi),Enflasyon,BLS,https://www.bls.gov/schedule/2027/01_sched.htm,
+2027-01-14,08:30,14:30,PPI (Aralık verisi),Enflasyon,BLS,https://www.bls.gov/schedule/2027/01_sched.htm,
+2027-01-26,,,"FOMC toplantısı (26-27 Ocak), karar 27 Ocak",Fed,Fed takvimi,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm,Fed sayfasına göre tarihler toplantıda kesinleşir
+2027-01-26,,,ServiceNow (NOW) 4. çeyrek sonuçları (tahmini tarih),Şirket (NOW),MarketScreener,https://uk.marketscreener.com/quote/stock/SERVICENOW-INC-10912979/calendar/,Şirket tarihi henüz açıklamadıysa tahmindir
+2027-01-27,,,"Corning (GLW) 4. çeyrek sonuçları (beklenti EPS 0,97 / gelir 5,3 Mr $)",Şirket (GLW),Benzinga,https://kr.benzinga.com/quote/GLW/charts,Tahmini tarih
+2027-02-02,,,Powell Industries (POWL) sonuçları,Şirket (POWL),Yahoo Finance,https://finance.yahoo.com/quote/POWL/profile,Yahoo tarihi 2 Şubat olarak veriyor
