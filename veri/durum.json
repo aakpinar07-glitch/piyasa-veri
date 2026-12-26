@@ -1,0 +1,26 @@
+{
+ "zaman_utc": "2026-12-26T12:29:04+00:00",
+ "gecen_saniye": 2312,
+ "islenen": 5451,
+ "alinan": 5445,
+ "toplam": 5451,
+ "sayaclar": {
+  "liste_nasdaq_satir": 13306,
+  "liste_nasdaq_hisse": 5451,
+  "hata:liste_sec": 1,
+  "qs_ok": 5445,
+  "zs_ok": 5442,
+  "http_429": 67,
+  "bos_hisse": 6
+ },
+ "bekleme_saniye": 1.5,
+ "ornek_hatalar": [
+  "liste_sec: JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+ ],
+ "listedeki_hisse": 5451,
+ "veri_alinan_hisse": 5445,
+ "sutun_sayisi": 750,
+ "sure_saniye": 2312,
+ "limit": 0,
+ "tamamlandi": true
+}
